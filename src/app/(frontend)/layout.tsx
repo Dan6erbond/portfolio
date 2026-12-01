@@ -12,6 +12,7 @@ import { ReactNode } from 'react'
 import Script from 'next/script'
 import { cn } from '../../lib/utils'
 import { getPayload } from '../../api/payload'
+import { getPublicURL } from '../../lib/url'
 
 const inter = Inter({
   subsets: ['latin'],
@@ -36,9 +37,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const about = await getAbout()
 
   return {
-    metadataBase: new URL(
-      process.env.URL || process.env.PUBLIC_URL || `http://localhost:${process.env.PORT ?? 3000}`,
-    ),
+    metadataBase: new URL(getPublicURL()),
     title: 'RaviAnand Mohabir',
     description: about.summary,
   }

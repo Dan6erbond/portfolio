@@ -25,11 +25,14 @@ export default async function Blog({
 }) {
   const sp = await searchParams
 
-  const searchTags = sp.tags
-    ? Array.isArray(sp.tags)
-      ? sp.tags.reduce((tags, param) => [...tags, ...param.split(',')], new Array<string>())
-      : sp.tags.split(',')
-    : []
+  // Deduplicated and sorted so every tag combination maps to a single URL
+  const searchTags = [
+    ...new Set(
+      (Array.isArray(sp.tags) ? sp.tags : sp.tags ? [sp.tags] : [])
+        .flatMap((param) => param.split(','))
+        .filter(Boolean),
+    ),
+  ].sort()
 
   const query = Array.isArray(sp.q) ? sp.q[0] : sp.q
 
@@ -60,6 +63,8 @@ export default async function Blog({
             <Link
               href={`?${new URLSearchParams({ ...Object.fromEntries(Object.entries(sp).filter(([key]) => key !== 'tags')), ...(searchTags.filter((t) => t !== tag).length > 0 ? { tags: searchTags.filter((t) => t !== tag).join(',') } : {}) }).toString()}`}
               className={cn('flex', 'gap-2')}
+              rel="nofollow"
+              prefetch={false}
             >
               {tag}
               <X />
@@ -71,7 +76,9 @@ export default async function Blog({
           .map(({ tag }) => (
             <Tag key={tag} asChild>
               <Link
-                href={`?${new URLSearchParams({ ...sp, tags: [...searchTags, tag].join(',') }).toString()}`}
+                href={`?${new URLSearchParams({ ...sp, tags: [...searchTags, tag!].sort().join(',') }).toString()}`}
+                rel="nofollow"
+                prefetch={false}
               >
                 {tag}
               </Link>
@@ -94,7 +101,11 @@ export default async function Blog({
                 <div className={cn('flex', 'gap-2', 'flex-wrap', 'items-center')}>
                   {bp.tags.map(({ tag }) => (
                     <Tag key={tag} asChild>
-                      <Link href={`/blog?${new URLSearchParams({ tags: tag }).toString()}`}>
+                      <Link
+                        href={`/blog?${new URLSearchParams({ tags: tag }).toString()}`}
+                        rel="nofollow"
+                        prefetch={false}
+                      >
                         {tag}
                       </Link>
                     </Tag>
@@ -110,12 +121,16 @@ export default async function Blog({
         <PaginationContent>
           <PaginationItem>
             <PaginationPrevious
+              rel="nofollow"
+              prefetch={false}
               href={`?${new URLSearchParams({ ...sp, page: Math.max(page - 1, 1).toString() }).toString()}`}
             />
           </PaginationItem>
           {new Array(blogPosts.totalPages).fill(null).map((_, idx) => (
             <PaginationItem key={idx + 1}>
               <PaginationLink
+                rel="nofollow"
+                prefetch={false}
                 href={`?${new URLSearchParams({ ...sp, page: (idx + 1).toString() }).toString()}`}
               >
                 {idx + 1}
@@ -124,6 +139,8 @@ export default async function Blog({
           ))}
           <PaginationItem>
             <PaginationNext
+              rel="nofollow"
+              prefetch={false}
               href={`?${new URLSearchParams({ ...sp, page: Math.min(page + 1, blogPosts.totalPages).toString() }).toString()}`}
             />
           </PaginationItem>
