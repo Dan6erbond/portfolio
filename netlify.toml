@@ -9,7 +9,7 @@
 #   [context.deploy-preview.environment]
 #   NEXT_PUBLIC_PAYLOAD_URL = "https://deploy-preview-1--d6bportfolio.netlify.app"
 [build]
-  command = "pnpm payload migrate && pnpm build"
+  command = "pnpm payload migrate && pnpm generate:importmap && pnpm build"
 
 # Junk/scanner paths answered from the CDN. Wildcards only work as a trailing segment (no /*.php or /.env.*).
 
