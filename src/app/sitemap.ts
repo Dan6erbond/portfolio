@@ -1,9 +1,9 @@
 import type { MetadataRoute } from 'next'
+import { getPublicURL } from '../lib/url'
 import { getBlogPosts } from '../api/blog'
 
-const siteUrl = process.env.URL || process.env.NEXT_PUBLIC_PAYLOAD_URL || 'http://localhost:3000'
-
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const siteUrl = getPublicURL()
   const blogPosts = await getBlogPosts({ pagination: false })
 
   return [
